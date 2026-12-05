@@ -141,11 +141,22 @@
             .rail .wide {
                 display: none;
             }
-            .rail .me img {
+            /* The rail's own avatar: a 1.5rem box, the picture filling it. */
+            .rail .me .pic {
                 width: 1.5rem;
                 height: 1.5rem;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                overflow: hidden;
                 border-radius: 50%;
                 background: var(--placeholder);
+            }
+            .rail .me .pic img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
             }
             .page {
                 padding-bottom: 4rem;
@@ -241,12 +252,22 @@
                     font-weight: 700;
                     font-size: 1.05rem;
                 }
-                .messages img {
+                .messages .pic {
                     width: 1.75rem;
                     height: 1.75rem;
                     margin-left: 1.5rem;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    align-items: center;
+                    overflow: hidden;
                     border-radius: 50%;
                     background: var(--placeholder);
+                }
+                .messages .pic img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
                 }
             }
 
@@ -357,17 +378,22 @@
                 padding-bottom: 1.25rem;
                 border-bottom: 1px solid var(--line);
             }
+            /* Portrait, 4:5 — the tallest feed post (1080 × 1350): the
+               box has the shape, the picture fills it. */
             .post .media {
                 position: relative;
+                aspect-ratio: 4 / 5;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
                 overflow: hidden;
                 background: var(--placeholder);
             }
-            /* Portrait, 4:5 — the tallest feed post (1080 × 1350). */
             .post .media > img {
                 display: block;
                 width: 100%;
-                height: auto;
-                aspect-ratio: 4 / 5;
+                height: 100%;
                 object-fit: cover;
             }
             .post .media::before {
@@ -407,6 +433,10 @@
             }
             .post header .more {
                 margin-left: auto;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
             }
             .post .actions {
                 display: flex;
@@ -872,7 +902,7 @@
             <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5.5 5.5"/></svg></span>
             <span class="wide"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg></span>
             <span class="wide"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span>
-            <span class="me"><img src="./media/avatar-plusguard.jpg" width="64" height="64" alt="" /></span>
+            <span class="me"><span class="pic"><img src="./media/avatar-plusguard.jpg" width="64" height="64" alt="" /></span></span>
             <span class="wide push"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></span>
             <span class="wide"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>
         </nav>
@@ -1048,7 +1078,7 @@
             </aside>
         </div>
 
-        <div class="messages"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 10.6 13.4M21.5 2.5 15 21l-4.4-7.6L3 9z"/></svg> Messages <img src="./media/avatar-pug.jpg" width="56" height="56" alt="" /></div>
+        <div class="messages"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 10.6 13.4M21.5 2.5 15 21l-4.4-7.6L3 9z"/></svg> Messages <span class="pic"><img src="./media/avatar-pug.jpg" width="56" height="56" alt="" /></span></div>
 
         <!-- The stories, written once and hidden. Their pictures are
              loading="lazy" and their videos preload="none": hidden, they
