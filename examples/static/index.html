@@ -190,8 +190,10 @@
                 .rail .push {
                     margin-top: auto;
                 }
-                .rail > :hover {
-                    background: color-mix(in srgb, var(--fg) 6%, transparent);
+                @media (hover: hover) {
+                    .rail > :hover {
+                        background: color-mix(in srgb, var(--fg) 6%, transparent);
+                    }
                 }
                 .page {
                     padding: 1.75rem 0 4rem 4.5rem;
@@ -636,8 +638,10 @@
                 font-weight: 400;
                 text-align: left;
             }
-            .more-menu button:hover {
-                background: #f5f5f5;
+            @media (hover: hover) {
+                .more-menu button:hover {
+                    background: #f5f5f5;
+                }
             }
             .danger {
                 color: #ed4956 !important;

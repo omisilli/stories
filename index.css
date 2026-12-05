@@ -639,8 +639,10 @@ html:has([data-pg-stories-viewer]) {
     cursor: pointer;
     transition: scale 0.15s;
 }
-[data-pg-stories-reaction]:hover {
-    scale: 1.15;
+@media (hover: hover) {
+    [data-pg-stories-reaction]:hover {
+        scale: 1.15;
+    }
 }
 @media (width < 64rem) {
     [data-pg-stories-quick] {
