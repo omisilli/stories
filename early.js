@@ -9,11 +9,9 @@
  * after.
  *
  * A classic script, in <head>, before the page's markup — not deferred, not
- * a module:
- *
- *   <script src="https://cdn.jsdelivr.net/npm/@plusguard/stories@3.1.5/early.js"></script>
- *
- * or its text written inline there. No dependencies; nothing to call.
+ * a module: this file from the CDN as its src, or its text written inline
+ * there (README). Nothing here may spell the tag that ends a script, so
+ * that the text can be inlined as it is. No dependencies; nothing to call.
  */
 (function () {
     // A link to a story (#stories=mert/2): the page is covered, before it
