@@ -569,7 +569,9 @@ useEffect(() => initStories(), []);
 
 Mount it once, high in the tree; avatars rendered later work too. Render
 the hidden `data-pg-stories` group from your data — see
-[`examples/react/Example.tsx`](examples/react/Example.tsx). If
+[`examples/react/Example.tsx`](examples/react/Example.tsx): the same feed
+as the static example, from data — the five people, the posts, the "⋯"
+menu and its windows, the reply box and the same switches in the address. If
 `initStories` is called again before the first cleanup runs (React
 remounting in development), only the newest call answers — and a link to
 a story, read a moment later, is opened by that one.
