@@ -1,7 +1,6 @@
 <!doctype html>
-<!-- Open by double-clicking: the script loads from jsDelivr, the video and
-     the music sit beside this file, the photos come from Lorem Picsum (Unsplash
-     photos, free to use). Pinned to this release, so the page and the code
+<!-- Open by double-clicking: the script loads from jsDelivr, the photos
+     (Unsplash, free to use), the video and the music sit beside this file. Pinned to this release, so the page and the code
      always match. The switches reload the page with ?l, ?e and ?d. The font,
      SF Pro Text, is written into sf-pro.css beside this file. The sizes are
      a feed's own, measured: a 468px post, an 88px ring. -->
@@ -178,7 +177,7 @@
             .messages {
                 display: none;
             }
-            @media (width >= 48rem) {
+            @media (min-width: 48rem) {
                 .topbar {
                     display: none;
                 }
@@ -222,7 +221,7 @@
                     color: var(--muted);
                 }
             }
-            @media (width >= 64rem) {
+            @media (min-width: 64rem) {
                 .page {
                     display: grid;
                     grid-template-columns: minmax(0, 39.375rem) 18rem;
@@ -353,7 +352,7 @@
                 text-overflow: ellipsis;
                 white-space: nowrap;
             }
-            @media (width >= 48rem) {
+            @media (min-width: 48rem) {
                 .avatars {
                     gap: 1rem;
                     padding: 0 0 1.5rem;
@@ -390,7 +389,11 @@
                 overflow: hidden;
                 background: var(--placeholder);
             }
-            .post .media > img {
+            .post .media .picture {
+                width: 100%;
+                height: 100%;
+            }
+            .post .media .picture img {
                 display: block;
                 width: 100%;
                 height: 100%;
@@ -454,7 +457,7 @@
             .post .text .muted {
                 color: var(--muted);
             }
-            @media (width >= 48rem) {
+            @media (min-width: 48rem) {
                 .post .actions,
                 .post .text {
                     padding-inline: 0;
@@ -472,13 +475,20 @@
                 align-items: center;
                 gap: 0.75rem;
             }
-            .person img {
-                width: 2.75rem;
+            .person .pic {
                 height: 2.75rem;
+                aspect-ratio: 1;
                 flex: none;
+                display: flex;
+                overflow: hidden;
                 border-radius: 50%;
-                object-fit: cover;
                 background: var(--placeholder);
+            }
+            .person .pic img {
+                display: block;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
             }
             .person .ring {
                 --size: 2.75rem;
@@ -489,7 +499,7 @@
                 width: 100%;
                 height: 100%;
             }
-            .person div {
+            .person > div {
                 display: grid;
                 min-width: 0;
                 line-height: 1.3;
@@ -645,10 +655,15 @@
                 height: 2.5rem;
                 color: #fff;
             }
+            /* On a phone, the menu as wide as the card. */
+            .more {
+                position: static !important;
+            }
             .more-menu {
                 position: absolute;
-                top: calc(100% + 0.25rem);
-                right: 0;
+                top: 4rem;
+                left: 0.75rem;
+                right: 0.75rem;
                 z-index: 5;
                 display: grid;
                 min-width: 15rem;
@@ -658,6 +673,16 @@
                 background: #fff;
                 box-shadow: 0 4px 24px rgb(0 0 0 / 0.25);
                 text-shadow: none;
+            }
+            @media (min-width: 40rem) {
+                .more {
+                    position: relative !important;
+                }
+                .more-menu {
+                    top: calc(100% + 0.25rem);
+                    left: auto;
+                    right: 0;
+                }
             }
             .more-menu[hidden] {
                 display: none;
@@ -739,12 +764,19 @@
                 padding: 1.25rem 1.25rem 0.5rem;
                 text-align: center;
             }
-            .about img {
-                width: 5.5rem;
+            .about .pic {
                 height: 5.5rem;
+                aspect-ratio: 1;
+                display: flex;
+                overflow: hidden;
                 border-radius: 50%;
-                object-fit: cover;
                 background: #efefef;
+            }
+            .about .pic img {
+                display: block;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
             }
             .about p {
                 color: #737373;
@@ -769,18 +801,6 @@
                 padding: 0.9rem;
                 border-top: 1px solid #dbdbdb;
             }
-            /* A phone: the menu as wide as the card. */
-            @media (width < 40rem) {
-                .more {
-                    position: static !important;
-                }
-                .more-menu {
-                    left: 0.75rem;
-                    right: 0.75rem;
-                    top: 4rem;
-                }
-            }
-
             /* A story with words on it — a sticker over the picture. */
             .sticker-story {
                 position: relative;
@@ -853,7 +873,12 @@
             }
             /* At the top of the feed. */
             .feed > .scheme {
-                margin: 0 0 1rem;
+                margin: 0.75rem 1rem 0;
+            }
+            @media (min-width: 48rem) {
+                .feed > .scheme {
+                    margin: 0 0 1rem;
+                }
             }
             .scheme button {
                 padding: 0.35rem 0.8rem;
@@ -902,7 +927,7 @@
             <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5.5 5.5"/></svg></span>
             <span class="wide"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.6 3.1 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg></span>
             <span class="wide"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span>
-            <span class="me"><span class="pic"><img src="./media/avatar-plusguard.jpg" width="64" height="64" alt="" /></span></span>
+            <span class="me"><span class="pic pg-imageGroup"><img src="./media/avatar-plusguard.jpg" width="64" height="64" alt="" /></span></span>
             <span class="wide push"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></span>
             <span class="wide"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>
         </nav>
@@ -919,29 +944,29 @@
                 <!-- The avatars: any button, anywhere, opens a person by id. -->
                 <div class="avatars">
                     <button type="button" data-pg-stories-open="ada">
-                        <span class="ring"><img src="./media/avatar-canoe.jpg" width="160" height="160" alt="" /></span><span class="name">ada</span>
+                        <span class="ring pg-imageGroup"><img src="./media/avatar-canoe.jpg" width="160" height="160" alt="" /></span><span class="name">ada</span>
                     </button>
                     <button type="button" data-pg-stories-open="mert">
-                        <span class="ring"><img src="./media/avatar-pug.jpg" width="160" height="160" alt="" /></span><span class="name">mert</span>
+                        <span class="ring pg-imageGroup"><img src="./media/avatar-pug.jpg" width="160" height="160" alt="" /></span><span class="name">mert</span>
                     </button>
                     <button type="button" data-pg-stories-open="deniz">
-                        <span class="ring"><img src="./media/avatar-river.jpg" width="160" height="160" alt="" /></span><span class="name">deniz</span>
+                        <span class="ring pg-imageGroup"><img src="./media/avatar-river.jpg" width="160" height="160" alt="" /></span><span class="name">deniz</span>
                     </button>
                     <button type="button" data-pg-stories-open="plusguard">
-                        <span class="ring"><img src="./media/avatar-plusguard.jpg" width="160" height="160" alt="" /></span><span class="name">plusguard</span>
+                        <span class="ring pg-imageGroup"><img src="./media/avatar-plusguard.jpg" width="160" height="160" alt="" /></span><span class="name">plusguard</span>
                     </button>
                     <button type="button" data-pg-stories-open="selin">
-                        <span class="ring"><img src="./media/avatar-jellyfish.jpg" width="160" height="160" alt="" /></span><span class="name">selin</span>
+                        <span class="ring pg-imageGroup"><img src="./media/avatar-jellyfish.jpg" width="160" height="160" alt="" /></span><span class="name">selin</span>
                     </button>
                 </div>
 
                 <!-- Posts: the avatar on a post opens that person's stories too. -->
                 <article class="post">
                     <div class="media">
-                        <img src="./media/post-ada.jpg" width="1080" height="1350" alt="" loading="lazy" />
+                        <div class="picture pg-imageGroup"><img src="./media/post-ada.jpg" width="1080" height="1350" alt="" loading="lazy" /></div>
                         <header>
                             <button type="button" data-pg-stories-open="ada" aria-label="ada's stories">
-                                <span class="ring"><img src="./media/avatar-canoe.jpg" width="80" height="80" alt="" /></span>
+                                <span class="ring pg-imageGroup"><img src="./media/avatar-canoe.jpg" width="80" height="80" alt="" /></span>
                             </button>
                             <span class="who"><span><strong>ada</strong> • 2h</span><small>Original audio</small></span>
                             <span class="more"><svg class="icon solid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span>
@@ -957,10 +982,10 @@
                 </article>
                 <article class="post">
                     <div class="media">
-                        <img src="./media/post-deniz.jpg" width="1080" height="1350" alt="" loading="lazy" />
+                        <div class="picture pg-imageGroup"><img src="./media/post-deniz.jpg" width="1080" height="1350" alt="" loading="lazy" /></div>
                         <header>
                             <button type="button" data-pg-stories-open="deniz" aria-label="deniz's stories">
-                                <span class="ring"><img src="./media/avatar-river.jpg" width="80" height="80" alt="" /></span>
+                                <span class="ring pg-imageGroup"><img src="./media/avatar-river.jpg" width="80" height="80" alt="" /></span>
                             </button>
                             <span class="who"><span><strong>deniz</strong> • 5h</span><small>Original audio</small></span>
                             <span class="more"><svg class="icon solid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span>
@@ -976,10 +1001,10 @@
                 </article>
                 <article class="post">
                     <div class="media">
-                        <img src="./media/post-selin.jpg" width="1080" height="1350" alt="" loading="lazy" />
+                        <div class="picture pg-imageGroup"><img src="./media/post-selin.jpg" width="1080" height="1350" alt="" loading="lazy" /></div>
                         <header>
                             <button type="button" data-pg-stories-open="selin" aria-label="selin's stories">
-                                <span class="ring"><img src="./media/avatar-jellyfish.jpg" width="80" height="80" alt="" /></span>
+                                <span class="ring pg-imageGroup"><img src="./media/avatar-jellyfish.jpg" width="80" height="80" alt="" /></span>
                             </button>
                             <span class="who"><span><strong>selin</strong> • 1d</span><small>Original audio</small></span>
                             <span class="more"><svg class="icon solid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span>
@@ -998,7 +1023,7 @@
             <aside class="side">
                 <div class="person">
                     <button type="button" data-pg-stories-open="plusguard" aria-label="plusguard's stories">
-                        <span class="ring"><img src="./media/avatar-plusguard.jpg" width="88" height="88" alt="" /></span>
+                        <span class="ring pg-imageGroup"><img src="./media/avatar-plusguard.jpg" width="88" height="88" alt="" /></span>
                     </button>
                     <div><strong>plusguard</strong><small>PlusGuard</small></div>
                     <span class="act">Switch</span>
@@ -1007,27 +1032,27 @@
                 <h2>Suggested for you <span>See all</span></h2>
                 <div class="suggested">
                     <div class="person">
-                        <img src="./media/avatar-kerem.jpg" width="88" height="88" alt="" />
+                        <span class="pic pg-imageGroup"><img src="./media/avatar-kerem.jpg" width="88" height="88" alt="" /></span>
                         <div><strong>kerem</strong><small>Followed by ada</small></div>
                         <span class="act">Follow</span>
                     </div>
                     <div class="person">
-                        <img src="./media/avatar-field.jpg" width="88" height="88" alt="" />
+                        <span class="pic pg-imageGroup"><img src="./media/avatar-field.jpg" width="88" height="88" alt="" /></span>
                         <div><strong>atlas.studio</strong><small>Suggested for you</small></div>
                         <span class="act">Follow</span>
                     </div>
                     <div class="person">
-                        <img src="./media/avatar-lale.jpg" width="88" height="88" alt="" />
+                        <span class="pic pg-imageGroup"><img src="./media/avatar-lale.jpg" width="88" height="88" alt="" /></span>
                         <div><strong>lale</strong><small>Followed by selin</small></div>
                         <span class="act">Follow</span>
                     </div>
                     <div class="person">
-                        <img src="./media/avatar-mavi-cafe.jpg" width="88" height="88" alt="" />
+                        <span class="pic pg-imageGroup"><img src="./media/avatar-mavi-cafe.jpg" width="88" height="88" alt="" /></span>
                         <div><strong>mavi.cafe</strong><small>Suggested for you</small></div>
                         <span class="act">Follow</span>
                     </div>
                     <div class="person">
-                        <img src="./media/avatar-yusuf.jpg" width="88" height="88" alt="" />
+                        <span class="pic pg-imageGroup"><img src="./media/avatar-yusuf.jpg" width="88" height="88" alt="" /></span>
                         <div><strong>yusuf</strong><small>Followed by deniz</small></div>
                         <span class="act">Follow</span>
                     </div>
@@ -1037,9 +1062,9 @@
                     <h2>Try it</h2>
                 <p>
                     Press an avatar. Tap the right of a story for the next one, the left for the one before; hold to
-                    pause; drag sideways to the next person, on a cube; after the last person
-                    it closes — or, with the switch, after each one, or never by itself; Escape, × or the browser's Back to close — on a
-                    phone, pull down too. A click beside the card does nothing. A person seen to the end goes grey — kept
+                    pause; drag sideways to the next person — on the cube, with a mouse too; after the last person it
+                    closes — or, with the switch, after each one, or never by itself; Escape, × or the browser's Back to
+                    close — on a phone, pull down too. A click beside the card does nothing. A person seen to the end goes grey — kept
                     in this browser.
                 </p>
                 <div class="switches">
@@ -1078,7 +1103,7 @@
             </aside>
         </div>
 
-        <div class="messages"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 10.6 13.4M21.5 2.5 15 21l-4.4-7.6L3 9z"/></svg> Messages <span class="pic"><img src="./media/avatar-pug.jpg" width="56" height="56" alt="" /></span></div>
+        <div class="messages"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 10.6 13.4M21.5 2.5 15 21l-4.4-7.6L3 9z"/></svg> Messages <span class="pic pg-imageGroup"><img src="./media/avatar-pug.jpg" width="56" height="56" alt="" /></span></div>
 
         <!-- The stories, written once and hidden. Their pictures are
              loading="lazy" and their videos preload="none": hidden, they
@@ -1186,7 +1211,7 @@
                 // a phone, the carousel above. Narrow the window, open a story,
                 // widen it — the viewer follows.
                 const rule = document.createElement("style");
-                rule.textContent = "@media (width < 64rem) { :root { --pg-stories-layout: cube; } }";
+                rule.textContent = ":root { --pg-stories-layout: cube; } @media (min-width: 64rem) { :root { --pg-stories-layout: carousel; } }";
                 document.head.append(rule);
             } else if (l) {
                 document.documentElement.style.setProperty("--pg-stories-layout", l);
@@ -1282,7 +1307,7 @@
                 } else {
                     sheet.innerHTML = `<header><span></span><span>About this account</span><span></span></header>
                         <div class="about">
-                            <img src="${who.getAttribute("data-pg-stories-avatar")}" alt="" />
+                            <span class="pic pg-imageGroup"><img src="${who.getAttribute("data-pg-stories-avatar")}" alt="" /></span>
                             <strong>${name}</strong>
                             <p>To help keep the community real, the site shows information about the accounts here.</p>
                             <dl>

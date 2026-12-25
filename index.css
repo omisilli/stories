@@ -6,7 +6,7 @@
  *                             the middle, two each side, smaller, to press ·
  *                             cube: one card, the next person on a 3D cube
  *   --pg-stories-aspect       the card's width ÷ height. Default 0.5625 (9:16)
- *   --pg-stories-radius       its corners. Default 0.75rem; 0 on a phone
+ *   --pg-stories-radius       its corners. Default 0.5rem; 0 on a phone
  *   --pg-stories-backdrop     behind the card
  *   --pg-stories-bar          a bar, filled · --pg-stories-bar-track, empty
  *   --pg-stories-press-shade  how dark the side pressed gets. Default 0.25
@@ -18,9 +18,10 @@
  * Breakpoints are Tailwind's: sm 40rem, md 48rem, lg 64rem.
  * From 64rem the carousel shows the cards beside, arrows by the card, a ×
  * in the corner and the site's logo (data-pg-stories-logo in the group);
- * below, one card at a time, sliding. Below 40rem the card fills the screen. index.ts writes --pg-stories-half
- * (half the card's width, for the cube), --pg-stories-progress on each bar,
- * and --pg-stories-drag (0–1, pulled down to close).
+ * below, one card at a time, sliding. Below 40rem the card fills the screen.
+ * index.ts writes --pg-stories-half (half the card's width, for the cube),
+ * --pg-stories-progress on each bar, and --pg-stories-drag (0–1, pulled
+ * down to close).
  *
  * States: data-pg-stories-state on the viewer — opening, open, closing;
  * data-pg-stories-held="true" while a finger holds it;
@@ -37,7 +38,7 @@
 
 :root {
     --pg-stories-aspect: 0.5625;
-    --pg-stories-radius: 0.5rem;
+    --pg-stories-radius: 0px;
     --pg-stories-backdrop: #1a1a1a;
     --pg-stories-bar: #fff;
     --pg-stories-bar-track: rgb(255 255 255 / 0.35);
@@ -45,6 +46,11 @@
     --pg-stories-typing-shade: 0.55;
     --pg-stories-ring: linear-gradient(45deg, #f9c20c 15%, #f4a012 25%, #f95e1a 41%, #f30863 59%, #df03a8 75%, #cc02c1 85%);
     --pg-stories-ring-seen: rgb(255 255 255 / 0.6);
+}
+@media (min-width: 40rem) {
+    :root {
+        --pg-stories-radius: 0.5rem;
+    }
 }
 
 /* Opened from a link (#stories=…, early.js): the page covered by the
@@ -111,42 +117,36 @@ html:has([data-pg-stories-viewer]) {
     }
 }
 
-/* The card: as tall as the screen allows, at its aspect. */
 /*
  * The card: the story always at its aspect (9:16), as tall as the screen
- * allows — never stretched to the screen, never cut to fit it. Below 64rem
- * the site's footer sits under the story, not on it (--pg-stories-foot
- * tall), and the two together fit the screen; the rest stays dark. Below
- * 40rem it goes edge to edge.
+ * allows — never stretched to the screen, never cut to fit it. On a phone it
+ * goes edge to edge; from 40rem it keeps some room around it. Up to 64rem the
+ * site's footer sits under the story, not on it (--pg-stories-foot tall), and
+ * the two together fit the screen; the rest stays dark.
  */
 [data-pg-stories-stage] {
     --pg-stories-foot: 0px;
-    --pg-stories-room: calc(100vw - 2rem);
-    --pg-stories-w: min(
-        var(--pg-stories-room),
-        calc((100dvh - 1.75rem - var(--pg-stories-foot)) * var(--pg-stories-aspect))
-    );
+    --pg-stories-w: min(100vw, calc((100dvh - var(--pg-stories-foot)) * var(--pg-stories-aspect)));
     position: relative;
     width: var(--pg-stories-w);
     height: calc(var(--pg-stories-w) / var(--pg-stories-aspect) + var(--pg-stories-foot));
     perspective: 1400px;
     transform-origin: 50% 0;
 }
-@media (width < 64rem) {
-    [data-pg-stories-footed="true"] [data-pg-stories-stage] {
-        --pg-stories-foot: 4rem;
+[data-pg-stories-footed="true"] [data-pg-stories-stage] {
+    --pg-stories-foot: 4rem;
+}
+@media (min-width: 40rem) {
+    [data-pg-stories-stage] {
+        --pg-stories-w: min(
+            calc(100vw - 2rem),
+            calc((100dvh - 1.75rem - var(--pg-stories-foot)) * var(--pg-stories-aspect))
+        );
     }
 }
-@media (width < 40rem) {
-    :root {
-        --pg-stories-radius: 0px;
-    }
-    [data-pg-stories-stage] {
-        --pg-stories-room: 100vw;
-        --pg-stories-w: min(
-            var(--pg-stories-room),
-            calc((100dvh - var(--pg-stories-foot)) * var(--pg-stories-aspect))
-        );
+@media (min-width: 64rem) {
+    [data-pg-stories-footed="true"] [data-pg-stories-stage] {
+        --pg-stories-foot: 0px;
     }
 }
 
@@ -219,7 +219,7 @@ html:has([data-pg-stories-viewer]) {
     transform: translateX(calc(50vw + 150% + 2rem));
     opacity: 0;
 }
-@media (width >= 64rem) {
+@media (min-width: 64rem) {
     [data-pg-stories-layout="carousel"] [data-pg-stories-side="prev"] {
         transform: translateX(-81.7%) scale(var(--pg-stories-beside, 0.4));
     }
@@ -328,7 +328,7 @@ html:has([data-pg-stories-viewer]) {
 [data-pg-stories-brand] {
     display: none;
 }
-@media (width >= 64rem) {
+@media (min-width: 64rem) {
     [data-pg-stories-layout="carousel"] [data-pg-stories-arrow] {
         position: absolute;
         top: 50%;
@@ -409,8 +409,11 @@ html:has([data-pg-stories-viewer]) {
 [data-pg-stories-slide][data-pg-stories-active="false"] {
     visibility: hidden;
 }
-[data-pg-stories-slide] > img,
-[data-pg-stories-slide] > video {
+[data-pg-stories-slide] > picture {
+    display: contents;
+}
+[data-pg-stories-slide] > :is(img, video),
+[data-pg-stories-slide] > picture > img {
     display: block;
     width: 100%;
     height: 100%;
@@ -609,7 +612,7 @@ html:has([data-pg-stories-viewer]) {
     place-content: end center;
     justify-items: center;
     gap: 1.25rem;
-    padding: 0 1rem 6.5rem;
+    padding: 0 1rem 2rem;
     color: #fff;
     opacity: 0;
     visibility: hidden;
@@ -644,9 +647,9 @@ html:has([data-pg-stories-viewer]) {
         scale: 1.15;
     }
 }
-@media (width < 64rem) {
+@media (min-width: 64rem) {
     [data-pg-stories-quick] {
-        padding-bottom: 2rem;
+        padding-bottom: 6.5rem;
     }
 }
 
@@ -694,25 +697,24 @@ html:has([data-pg-stories-viewer]) {
     }
 }
 
-/* The site's footer, at the card's foot on a shade: a reply box, a like,
-   a send — its own markup and look; only its place is set here. */
+/* The site's footer: a reply box, a like, a send — its own markup and look;
+   only its place is set here. Under the story, on the dark, in its own room;
+   from 64rem on the story, at the card's foot, on a shade. */
 [data-pg-stories-footer] {
     position: absolute;
     inset: auto 0 0;
     z-index: 4;
     min-width: 0;
+    /* At least its room; a reply box that grows rises over the story. */
+    min-height: var(--pg-stories-foot);
     overflow: hidden;
-    padding: 2.5rem 0.75rem 0.75rem;
-    background: linear-gradient(transparent, rgb(0 0 0 / 0.35));
+    padding: 0.6rem 0.75rem;
     transition: opacity 0.2s;
 }
-/* Below 64rem: under the story, on the dark — its own room. */
-@media (width < 64rem) {
+@media (min-width: 64rem) {
     [data-pg-stories-footer] {
-        /* At least its room; a reply box that grows rises over the story. */
-        min-height: var(--pg-stories-foot);
-        padding: 0.6rem 0.75rem;
-        background: none;
+        padding: 2.5rem 0.75rem 0.75rem;
+        background: linear-gradient(transparent, rgb(0 0 0 / 0.35));
     }
 }
 [data-pg-stories-held="true"] [data-pg-stories-footer] {

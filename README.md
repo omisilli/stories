@@ -88,13 +88,29 @@ the newest 3.x release.
   them — kept in this browser (localStorage), so the ring can go grey. `forgetStoriesSeen()` clears it, at once.
 - **The speaker** shows only on a video — on the faces beside too, as the
   cube turns.
-- **Loaded when its turn comes.** Write the hidden stories' pictures
-  `loading="lazy"` and their videos `preload="none"`: hidden, the browser
-  then loads none of them — without it, it loads every one with the page.
-  The viewer loads, as it goes, the story shown and the next one (its
-  music too), and the first story of each person waiting beside — a card
-  beside shows it, seen or not. Nothing else, however many stories there
-  are.
+- **Loaded when its turn comes** — not with the page:
+  [What loads, and when](#what-loads-and-when).
+
+## What loads, and when
+
+A story's file loads once its avatar is pressed, however many stories the
+page has. With our `skeleton` and `loading-progress` (the progress bar along
+the top), every wait shows:
+
+| When                 | What loads                                                       | What shows, with skeleton and the progress bar              |
+| -------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------- |
+| The page opens       | The avatars and the list of stories; no story's file             | Grey avatars, and the progress bar until they are there     |
+| An avatar is pressed | That story and the next one, and the first of each person beside | The card shines grey, and the story's own bar at 0, waiting |
+| The file is there    | Nothing new                                                      | The story, and its bar starts                               |
+| On to the next story | The one after it                                                 | The story, mostly with no wait: it was loaded ahead         |
+
+A file is the story's picture, video or music. For this, write the hidden
+stories' pictures `loading="lazy"` and their videos `preload="none"` —
+without it the browser loads every one with the page.
+
+The story's bar waits by itself; the grey is skeleton's. Without it the card is
+black until the file is there. How the two go together:
+[In practice](#in-practice-with-our-other-packages).
 
 ## Two layouts
 
@@ -112,19 +128,17 @@ are Tailwind's, and so are these — `sm` 40rem (640px), `md` 48rem
 (768px), `lg` 64rem (1024px), `xl` 80rem (1280px), `2xl` 96rem (1536px):
 
 ```css
-/* The cube on a tablet and a phone, the carousel above — below lg. */
-@media (width < 64rem) {
+/* The cube on a phone and a tablet, the carousel from lg. */
+:root {
+    --pg-stories-layout: cube;
+}
+@media (min-width: 64rem) {
     :root {
-        --pg-stories-layout: cube;
+        --pg-stories-layout: carousel;
     }
 }
 
-/* The cube on a phone only — below md. */
-@media (width < 48rem) {
-    :root {
-        --pg-stories-layout: cube;
-    }
-}
+/* For the cube on a phone only, the same from md: min-width: 48rem. */
 
 /* By what the screen can do: the cube wherever there is no mouse. */
 @media (pointer: coarse) {
@@ -144,9 +158,12 @@ screen is a CSS variable — the aspect, the corners, the colours, the
 shades — so any of them goes in a media query the same way:
 
 ```css
-@media (width < 40rem) {
+:root {
+    --pg-stories-press-shade: 0.15; /* lighter on a phone */
+}
+@media (min-width: 40rem) {
     :root {
-        --pg-stories-press-shade: 0.15; /* lighter on a phone — below sm */
+        --pg-stories-press-shade: 0.25;
     }
 }
 ```
@@ -212,13 +229,12 @@ it opened — the story holds, a press on the card only lets the menu go,
 and the keys are yours (Escape too). What the items do is yours entirely:
 the card's `data-pg-stories-for` says whose story it is.
 
-**We'd build it with targetFunctions** — the PlusGuard package for
-menus, drawers and windows opened by a button: the menu opens and closes
-by its commands, the windows lock the page and close on Escape. The
-example does without it only so that it needs no other package: a few
-lines of its own for the menu, and `<dialog>` opened with `showModal()`
-for the report and "about this account" windows — a `<dialog>` sits above
-the viewer, in the browser's top layer.
+**We'd build the menu with target-functions** — the PlusGuard package for
+what a button opens: see [In practice](#in-practice-with-our-other-packages).
+The example does without it only so that it needs no other package: a few
+lines of its own. The report and "about this account" windows are a
+`<dialog>` opened with `showModal()` in both: it sits above the viewer, in
+the browser's top layer.
 
 ### A heart
 
@@ -256,6 +272,10 @@ first — and closing it leaves the page's own address. With `early.js` in
 `<head>` (see The avatars), the page never shows first: it is covered by
 the viewer's dark before it is drawn, and the story opens on it at once,
 without its fade.
+
+**Stories that come later** — fetched after the page is drawn: call
+`initStories()` once they are on the page, not before. It looks for the
+link's story once, as it starts; until then `early.js`'s dark stays.
 
 **Only the share button gives this link.** Watching stories leaves the
 address bar alone — it stays the page's.
@@ -588,7 +608,7 @@ development, reports the attribute it did not render as a mismatch:
 ## Example
 
 [`examples/static/index.html`](examples/static/index.html) — open it by
-double-clicking. A feed laid out as a social feed is, black: five people in a row of
+double-clicking. A feed laid out as a social feed is: five people in a row of
 avatars, three posts below whose avatars open stories too; photos, a video
 with sound, HTML stories, music under the name, a story with a
 translation, a reply box under every card, a landscape picture cropped to
@@ -603,6 +623,68 @@ the Unsplash License, cropped to size and kept in `examples/static/media/`
 A-flat major, played for [Musopen](https://musopen.org) and in the public
 domain — from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Frederic_Chopin_-_etude_no._in_a_flat_major,_woo.ogg),
 its first 15 seconds made into `.m4a` as above.
+
+## In practice, with our other packages
+
+The same page once more, the way we would build it on a site — start from
+this one: [`examples/in-practice/static`](examples/in-practice/static/index.html),
+[`examples/in-practice/react`](examples/in-practice/react/Example.tsx), and
+the look they share, [`example.css`](examples/in-practice/example.css).
+
+| Package            | What it does there                                                     |
+| ------------------ | ---------------------------------------------------------------------- |
+| `skeleton`         | Grey until the server answers; a story's shine until its file is there |
+| `loading-progress` | The line along the top, until nothing on the page is `aria-busy`       |
+| `image`            | Every picture, the stories' too: AVIF or JPEG, as wide as it is drawn  |
+| `target-functions` | The "⋯" menu in the viewer                                             |
+| `scrollbar`, Lenis | The page's scroll and its bar; an open story holds both                |
+
+- **`initStories()` once the stories are on the page.** A shared link finds its
+  story, and a ring seen before is grey from the moment it comes.
+- **A story's picture** is a `<picture>` in image's box. The viewer still loads
+  each when its turn comes, and the bar waits for it:
+
+  ```html
+  <div data-pg-stories-item data-pg-stories-time="2h">
+      <div class="story-picture pg-imageGroup" data-pg-image-frame data-pg-skeleton>
+          <picture>
+              <source type="image/avif" srcset="1-400.avif 400w, 1-720.avif 720w" sizes="min(100vw, 56.25dvh)" />
+              <img data-pg-image loading="lazy" src="1-720.jpg" srcset="1-400.jpg 400w, 1-720.jpg 720w" sizes="min(100vw, 56.25dvh)" alt="…" />
+          </picture>
+      </div>
+  </div>
+  ```
+
+  56.25dvh: the card is as tall as the screen allows, and 9:16.
+- **Skeleton's shine until a story is there**, on the cards beside too. For a
+  picture CSS stops it, for image marks the picture; a video sits in the same
+  box, and a few lines of script take `data-pg-skeleton` off it at `loadeddata`:
+
+  ```css
+  .story-picture:has([data-pg-image-state]) { background-image: none; animation: none; }
+  ```
+- **The "⋯" menu, by target-functions.** Its button says `toggle-storymenu`, its
+  items `close-storymenu`. Every card has a copy of it, so the page's CSS lets
+  only the middle card's open:
+
+  ```css
+  .more-menu { --pg-target-stay-closed: true; }
+  [data-pg-stories-side="current"] .more-menu { --pg-target-stay-closed: false; }
+  ```
+
+  With `data-pg-target-scroll-lock="true"` Escape closes the menu, not the
+  story, and focus goes in and comes back. A press beside it is the page's to
+  answer: a hidden button that says `close-storymenu`, pressed from the script.
+- **Lenis with `autoToggle: true`** stops while a story is open.
+
+Lenis with our own bar is what we recommend, and what the page opens with; two
+switches show it without either, in the address like the others: `?lenis=0`,
+`?bar=0`. It stands on the skeleton every site of ours has — the page in
+`.pg-bodyUp`, the footer in `.pg-bodyDown`, both in `.pg-body`.
+
+The box at the top left is the example's, not the page's: how long the
+made-up server takes, from 0 to 5 seconds. On a site, leave out its files —
+`demo.css`, `static/demo.js` and `react/DemoWait.tsx`.
 
 ## Upgrading from 2.x
 

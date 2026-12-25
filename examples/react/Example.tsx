@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { initStories, showStoriesNotice, forgetStoriesSeen } from "@plusguard/stories";
 import "@plusguard/stories/index.css";
 
@@ -266,7 +266,7 @@ export function Avatars({ people = PEOPLE }: { people?: Person[] }) {
         <div className="avatars">
             {people.map((p) => (
                 <button key={p.id} type="button" data-pg-stories-open={p.id} suppressHydrationWarning>
-                    <span className="ring">
+                    <span className="ring pg-imageGroup">
                         <img src={p.avatar} width={160} height={160} alt="" />
                     </span>
                     <span className="name">{p.name}</span>
@@ -299,10 +299,12 @@ export function Post({
     return (
         <article className="post">
             <div className="media">
-                <img src={image} width={1080} height={1350} alt="" loading="lazy" />
+                <div className="picture pg-imageGroup">
+                    <img src={image} width={1080} height={1350} alt="" loading="lazy" />
+                </div>
                 <header>
                     <button type="button" data-pg-stories-open={person.id} aria-label={`${person.name}'s stories`} suppressHydrationWarning>
-                        <span className="ring">
+                        <span className="ring pg-imageGroup">
                             <img src={person.avatar} width={80} height={80} alt="" />
                         </span>
                     </button>
@@ -587,7 +589,9 @@ export function CardParts() {
                         <span />
                     </header>
                     <div className="about">
-                        <img src={shown.person.avatar} alt="" />
+                        <span className="pic pg-imageGroup">
+                            <img src={shown.person.avatar} alt="" />
+                        </span>
                         <strong>{shown.person.name}</strong>
                         <p>To help keep the community real, the site shows information about the accounts here.</p>
                         <dl>
@@ -647,7 +651,7 @@ function Layout({ layout }: { layout: string | null }) {
             document.documentElement.style.removeProperty("--pg-stories-layout");
         };
     }, [layout]);
-    return layout ? null : <style>{"@media (width < 64rem) { :root { --pg-stories-layout: cube; } }"}</style>;
+    return layout ? null : <style>{":root { --pg-stories-layout: cube; } @media (min-width: 64rem) { :root { --pg-stories-layout: carousel; } }"}</style>;
 }
 
 const SUGGESTED = [
@@ -698,7 +702,7 @@ export default function Example() {
                     <Icon name="plus" />
                 </span>
                 <span className="me">
-                    <span className="pic">
+                    <span className="pic pg-imageGroup">
                         <img src={me.avatar} width={64} height={64} alt="" />
                     </span>
                 </span>
@@ -712,6 +716,7 @@ export default function Example() {
 
             <div className="page">
                 <main className="feed">
+                    <SchemeSwitch />
                     <div className="tabs">
                         <span>For you</span>
                         <span>Following</span>
@@ -725,7 +730,7 @@ export default function Example() {
                 <aside className="side">
                     <div className="person">
                         <button type="button" data-pg-stories-open={me.id} aria-label={`${me.name}'s stories`} suppressHydrationWarning>
-                            <span className="ring">
+                            <span className="ring pg-imageGroup">
                                 <img src={me.avatar} width={88} height={88} alt="" />
                             </span>
                         </button>
@@ -742,7 +747,9 @@ export default function Example() {
                     <div className="suggested">
                         {SUGGESTED.map(([file, name, note]) => (
                             <div key={name} className="person">
-                                <img src={`${M}/${file}`} width={88} height={88} alt="" />
+                                <span className="pic pg-imageGroup">
+                                    <img src={`${M}/${file}`} width={88} height={88} alt="" />
+                                </span>
                                 <div>
                                     <strong>{name}</strong>
                                     <small>{note}</small>
@@ -756,9 +763,9 @@ export default function Example() {
                         <h2>Try it</h2>
                         <p>
                             Press an avatar. Tap the right of a story for the next one, the left for the one before; hold
-                            to pause; drag sideways to the next person, on a cube; after the last person it closes — or,
-                            with the switch, after each one, or never by itself; Escape, × or the browser&apos;s Back to
-                            close — on a phone, pull down too. A click beside the card does nothing. A person seen to the
+                            to pause; drag sideways to the next person — on the cube, with a mouse too; after the last
+                            person it closes — or, with the switch, after each one, or never by itself; Escape, × or the
+                            browser&apos;s Back to close — on a phone, pull down too. A click beside the card does nothing. A person seen to the
                             end goes grey — kept in this browser.
                         </p>
                         <div className="switches">
@@ -820,7 +827,7 @@ export default function Example() {
 
             <div className="messages">
                 <Icon name="send" /> Messages{" "}
-                <span className="pic">
+                <span className="pic pg-imageGroup">
                     <img src={`${M}/avatar-pug.jpg`} width={56} height={56} alt="" />
                 </span>
             </div>
@@ -831,4 +838,51 @@ export default function Example() {
             />
         </>
     );
+}
+
+/* ---------- The example's own: the colour scheme, one for every example ---- */
+
+function SchemeSwitch() {
+    const [choice, setChoice] = useScheme();
+    // Before the paint, not after it: no flash of the other one.
+    useLayoutEffect(() => {
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+            const dark = choice === "dark" || (choice === "system" && system.matches);
+            document.documentElement.dataset.scheme = dark ? "dark" : "light";
+        };
+        apply();
+        system.addEventListener("change", apply);
+        return () => system.removeEventListener("change", apply);
+    }, [choice]);
+    return (
+        <div className="scheme" role="group" aria-label="Colour scheme">
+            {["system", "light", "dark"].map((c) => (
+                <button key={c} type="button" aria-pressed={c === choice} onClick={() => setChoice(c)}>
+                    {c[0].toUpperCase() + c.slice(1)}
+                </button>
+            ))}
+        </div>
+    );
+}
+
+function useScheme() {
+    const value = useSyncExternalStore(
+        listen,
+        () => localStorage.getItem("pg-example-scheme") || "system",
+        () => "system",
+    );
+    const set = (next: string) => {
+        localStorage.setItem("pg-example-scheme", next);
+        dispatchEvent(new Event("pg-example:kept"));
+    };
+    return [value, set] as const;
+}
+function listen(changed: () => void) {
+    addEventListener("storage", changed);
+    addEventListener("pg-example:kept", changed);
+    return () => {
+        removeEventListener("storage", changed);
+        removeEventListener("pg-example:kept", changed);
+    };
 }
