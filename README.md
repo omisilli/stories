@@ -37,9 +37,9 @@ initStories();
 ### Without a build step
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/stories@3.1.7/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/stories@3.1.8/index.css" />
 <script type="module">
-    import { initStories } from "https://cdn.jsdelivr.net/npm/@plusguard/stories@3.1.7/dist/index.js";
+    import { initStories } from "https://cdn.jsdelivr.net/npm/@plusguard/stories@3.1.8/dist/index.js";
 
     initStories();
 </script>
@@ -553,7 +553,7 @@ browser reads it:
 ```html
 <head>
     …
-    <script src="https://cdn.jsdelivr.net/npm/@plusguard/stories@3.1.7/early.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@plusguard/stories@3.1.8/early.js"></script>
 </head>
 ```
 
