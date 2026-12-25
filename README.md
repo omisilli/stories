@@ -100,9 +100,9 @@ the top), every wait shows:
 | When                 | What loads                                                       | What shows, with skeleton and the progress bar              |
 | -------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------- |
 | The page opens       | The avatars and the list of stories; no story's file             | Grey avatars, and the progress bar until they are there     |
-| An avatar is pressed | That story and the next one, and the first of each person beside | The card shines grey, and the story's own bar at 0, waiting |
-| The file is there    | Nothing new                                                      | The story, and its bar starts                               |
-| On to the next story | The one after it                                                 | The story, mostly with no wait: it was loaded ahead         |
+| An avatar is pressed | That story, and the first of each person beside                   | The card shines grey, and the story's own bar at 0, waiting |
+| The file is there    | The next story                                                   | The story, and its bar starts                               |
+| On to the next story | Once it is there, the one after it                               | The story, mostly with no wait: it was loaded ahead. Pressed on faster than they load: the grey shines again |
 
 A file is the story's picture, video or music. For this, write the hidden
 stories' pictures `loading="lazy"` and their videos `preload="none"` —

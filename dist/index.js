@@ -202,11 +202,24 @@ function copyFor(source, user) {
     });
     return copy;
 }
+/* `run` once this picture or video is there — a video: enough of it to play
+   to its end — or could not be; at once with neither. */
+function onceThere(media, run) {
+    const video = media instanceof HTMLVideoElement;
+    if (!media || (video ? !!media.error || media.readyState === 4 : media.complete))
+        return run();
+    const events = [video ? "canplaythrough" : "load", "error"];
+    const done = () => {
+        events.forEach((name) => media.removeEventListener(name, done));
+        run();
+    };
+    events.forEach((name) => media.addEventListener(name, done));
+}
 /*
  * Loading when its turn comes. A story's pictures and video are held back
- * — their address kept aside — until wake() puts it back: the story shown
- * and the next, the first story of a person waiting beside. Nothing else
- * loads, however many stories there are.
+ * — their address kept aside — until wake() puts it back: the story shown,
+ * the first story of a person waiting beside, and, once the one shown is
+ * there, the next. Nothing else loads, however many stories there are.
  */
 const HELD = "data-pg-stories-held-src";
 function hold(slide) {
@@ -595,11 +608,16 @@ function openViewer(users, start, opener, group, startStory = 0, instant = false
         back.hidden = u === 0 && s === 0;
         elapsed = 0;
         resting = false;
-        // The next one in the meantime — its music too.
-        wake(face.slides[s + 1]);
-        const nextTune = (face.slides[s + 1] || faces.get(u + 1)?.slides[0])?.getAttribute("data-pg-stories-music-src");
-        if (nextTune && ahead.getAttribute("src") !== nextTune)
-            ahead.src = nextTune;
+        // Once this one is there, the next — its music too.
+        const at = s;
+        onceThere(media(), () => {
+            if (closed || s !== at || current() !== face)
+                return;
+            wake(face.slides[s + 1]);
+            const nextTune = (face.slides[s + 1] || faces.get(u + 1)?.slides[0])?.getAttribute("data-pg-stories-music-src");
+            if (nextTune && ahead.getAttribute("src") !== nextTune)
+                ahead.src = nextTune;
+        });
         if (s === face.slides.length - 1)
             markSeen(users[u].id);
         // The cards beside: their rings grey as soon as a person is seen to
