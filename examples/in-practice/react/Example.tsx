@@ -954,12 +954,12 @@ export default function InPractice() {
                 is fixed over the page stands outside it. */}
             <div className="pg-body">
                 <div className="pg-bodyUp">
-                    <header className="topbar" data-pg-scrollbar-gutter="">
+                    <header className="topbar">
                         <span className="wordmark">stories</span>
                         <Icon name="heart" />
                     </header>
 
-                    <div className="page" data-pg-scrollbar-gutter="">
+                    <div className="page">
                         <main className="feed">
                             <SchemeSwitch />
                             <div className="tabs">
@@ -1114,7 +1114,7 @@ export default function InPractice() {
                     </div>
                 </div>
                 <div className="pg-bodyDown">
-                    <footer data-pg-scrollbar-gutter="">
+                    <footer>
                         About · Help · Press · API · Jobs · Privacy · Terms
                         <br />© 2026 stories — PlusGuard
                     </footer>

@@ -109,16 +109,10 @@ code {
     }
 }
 
-/* Demo only (demo.css): the box stands beside the rail, not on it; from 80rem
-   it stays while the page scrolls, and the page makes room for it. */
+/* Demo only (demo.css): the box stands beside the rail, not on it. */
 @media (min-width: 48rem) {
     body .demo-wait {
         left: 5.5rem;
-    }
-}
-@media (min-width: 80rem) {
-    body .page {
-        padding-left: 21.5rem;
     }
 }
 
