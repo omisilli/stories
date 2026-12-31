@@ -15,7 +15,7 @@
  */
 (function () {
     // A link to a story (#stories=mert/2): the page is covered, before it
-    // is drawn, by the viewer's own dark — the story opens on it, the page
+    // is drawn, by the viewer's own ground — the story opens on it, the page
     // never shows first. initStories() takes the cover off.
     if (/^#stories=/.test(location.hash)) document.documentElement.setAttribute("data-pg-stories-linked", "");
 

@@ -5,9 +5,12 @@
  *   --pg-stories-layout       carousel (default): the current person's card in
  *                             the middle, two each side, smaller, to press ·
  *                             cube: one card, the next person on a 3D cube
+ *   --pg-stories-theme        behind the card — dark (default): near black ·
+ *                             light-blur: the page, blurred under a light veil
  *   --pg-stories-aspect       the card's width ÷ height. Default 0.5625 (9:16)
  *   --pg-stories-radius       its corners. Default 0.5rem; 0 on a phone
- *   --pg-stories-backdrop     behind the card
+ *   --pg-stories-backdrop     the colour behind the card, in place of the
+ *                             theme's: #1a1a1a, rgb(250 250 250 / 0.8)
  *   --pg-stories-bar          a bar, filled · --pg-stories-bar-track, empty
  *   --pg-stories-press-shade  how dark the side pressed gets. Default 0.25
  *   --pg-stories-typing-shade how dark the story gets while its footer's box
@@ -27,6 +30,7 @@
  * data-pg-stories-held="true" while a finger holds it;
  * data-pg-stories-paused="true" while its pause button holds it;
  * data-pg-stories-layout on the viewer — carousel, cube;
+ * data-pg-stories-theme on the viewer — dark, light-blur;
  * data-pg-stories-seen="true" on the buttons of users seen to the end.
  */
 
@@ -35,11 +39,15 @@
     inherits: true;
     initial-value: carousel;
 }
+@property --pg-stories-theme {
+    syntax: "dark | light-blur";
+    inherits: true;
+    initial-value: dark;
+}
 
 :root {
     --pg-stories-aspect: 0.5625;
     --pg-stories-radius: 0px;
-    --pg-stories-backdrop: #1a1a1a;
     --pg-stories-bar: #fff;
     --pg-stories-bar-track: rgb(255 255 255 / 0.35);
     --pg-stories-press-shade: 0.25;
@@ -60,7 +68,14 @@ html[data-pg-stories-linked]::before {
     position: fixed;
     inset: 0;
     z-index: 2147482999;
-    background: var(--pg-stories-backdrop);
+    background: var(--pg-stories-backdrop, #1a1a1a);
+}
+@container style(--pg-stories-theme: light-blur) {
+    html[data-pg-stories-linked]::before {
+        background: var(--pg-stories-backdrop, rgb(250 250 250 / 0.8));
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+    }
 }
 /* …and the viewer comes without its fade. */
 [data-pg-stories-viewer][data-pg-stories-instant] {
@@ -99,10 +114,29 @@ html:has([data-pg-stories-viewer]) {
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: var(--pg-stories-backdrop);
+    background: var(--pg-stories-backdrop, #1a1a1a);
     opacity: calc(1 - var(--pg-stories-drag, 0) * 0.8);
 }
 [data-pg-stories-viewer][data-pg-stories-state="closing"] {
+    animation: pg-stories-out 0.24s ease both;
+}
+/* light-blur: the page behind, blurred. A blur inside an element that fades
+   does not see the page: here the ground and the cards fade each on its own,
+   not the viewer around them. */
+[data-pg-stories-viewer][data-pg-stories-theme="light-blur"] {
+    animation: none;
+}
+[data-pg-stories-theme="light-blur"]::before {
+    background: var(--pg-stories-backdrop, rgb(250 250 250 / 0.8));
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+[data-pg-stories-theme="light-blur"]:not([data-pg-stories-instant])::before,
+[data-pg-stories-theme="light-blur"]:not([data-pg-stories-instant]) > * {
+    animation: pg-stories-in 0.3s ease backwards;
+}
+[data-pg-stories-theme="light-blur"][data-pg-stories-state="closing"]::before,
+[data-pg-stories-theme="light-blur"][data-pg-stories-state="closing"] > * {
     animation: pg-stories-out 0.24s ease both;
 }
 /* In and out from nothing: a fade, no growing. */
@@ -393,6 +427,14 @@ html:has([data-pg-stories-viewer]) {
         left: 1rem;
         display: block;
         color: #fff;
+    }
+    /* On the light ground: dark, and the arrows lifted off it. */
+    [data-pg-stories-theme="light-blur"] :is([data-pg-stories-corner], [data-pg-stories-brand]) {
+        color: #1a1a1a;
+    }
+    [data-pg-stories-theme="light-blur"] [data-pg-stories-arrow] {
+        background: #fff;
+        box-shadow: 0 1px 6px rgb(0 0 0 / 0.2);
     }
 }
 
@@ -820,8 +862,9 @@ html:has([data-pg-stories-viewer]) {
 
 @media (prefers-reduced-motion: reduce) {
     [data-pg-stories-viewer],
-    [data-pg-stories-viewer][data-pg-stories-state="closing"] {
-        animation-duration: 1ms;
+    [data-pg-stories-viewer]::before,
+    [data-pg-stories-viewer] > * {
+        animation-duration: 1ms !important;
     }
     [data-pg-stories-cube],
     [data-pg-stories-face],

@@ -181,6 +181,28 @@ copied to the corner.
 </div>
 ```
 
+## Behind the card
+
+`--pg-stories-theme`, in CSS too:
+
+| Value            | Behind the card                                                        |
+| ---------------- | ---------------------------------------------------------------------- |
+| `dark` (default) | Near black; the page is not seen                                       |
+| `light-blur`     | The page itself, blurred under a light veil; the × and your logo dark  |
+
+```css
+:root {
+    --pg-stories-theme: light-blur;
+}
+```
+
+On a phone the card fills most of the screen: it shows above and below it,
+and as the card is pulled down. The logo is dark if it is drawn in
+`currentColor`. For a colour of your own, in either:
+`--pg-stories-backdrop`. Opened from a shared link, `light-blur` covers the
+page before the viewer is there too, in browsers with style queries; in
+others that moment is dark.
+
 ## Under the card
 
 A footer of your own — a reply box, a like, a send — put once in the group
@@ -470,7 +492,8 @@ query (see By screen size):
 | `--pg-stories-layout`     | `carousel`         | `carousel` or `cube` — see Two layouts          |
 | `--pg-stories-aspect`     | `0.5625` (9:16)    | The card's width ÷ height                       |
 | `--pg-stories-radius`     | `0.5rem`; `0` on a phone | Its corners                               |
-| `--pg-stories-backdrop`   | `#1a1a1a`          | Behind the card                                 |
+| `--pg-stories-theme`      | `dark`             | `dark` or `light-blur` — see Behind the card     |
+| `--pg-stories-backdrop`   | the theme's: `#1a1a1a` · `rgb(250 250 250 / 0.8)` | A colour of your own behind the card, in either theme |
 | `--pg-stories-bar`        | white              | A bar, filled                                   |
 | `--pg-stories-bar-track`  | white, 35%         | A bar, empty                                    |
 | `--pg-stories-press-shade`| `0.25`             | How dark the side pressed gets, at its edge     |
@@ -484,7 +507,8 @@ With reduced motion asked for, the cube turns at once.
 
 States, for your own CSS: `data-pg-stories-state` on the viewer —
 `opening`, `open`, `closing`; `data-pg-stories-held="true"` while held,
-`data-pg-stories-paused="true"` while paused; `data-pg-stories-layout`.
+`data-pg-stories-paused="true"` while paused; `data-pg-stories-layout`;
+`data-pg-stories-theme`.
 The parts are plain to style: `[data-pg-stories-head]`,
 `[data-pg-stories-bars]`, `[data-pg-stories-bar]`, `[data-pg-stories-close]`,
 `[data-pg-stories-sound]`, `[data-pg-stories-pause]`, `[data-pg-stories-arrow]`,

@@ -226,6 +226,11 @@
                                 <a data-q="l" data-v="cube">cube</a>
                             </div>
                             <div>
+                                <span>Behind a story</span>
+                                <a data-q="t" data-v="">dark</a>
+                                <a data-q="t" data-v="light-blur">light-blur</a>
+                            </div>
+                            <div>
                                 <span>After a person</span>
                                 <a data-q="e" data-v="">next, then close</a>
                                 <a data-q="e" data-v="close">close</a>
@@ -822,6 +827,8 @@
             };
             const l = query.get("l");
             if (l) document.documentElement.style.setProperty("--pg-stories-layout", l);
+            const t = query.get("t");
+            if (t) document.documentElement.style.setProperty("--pg-stories-theme", t);
 
             document.querySelectorAll("[data-q]").forEach((a) => {
                 const next = new URLSearchParams(query);

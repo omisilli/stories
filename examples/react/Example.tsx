@@ -654,6 +654,18 @@ function Layout({ layout }: { layout: string | null }) {
     return layout ? null : <style>{":root { --pg-stories-layout: cube; } @media (min-width: 64rem) { :root { --pg-stories-layout: carousel; } }"}</style>;
 }
 
+/* Behind a story: a stylesheet's say too — dark, unless light-blur is asked for. */
+function Theme({ theme }: { theme: string | null }) {
+    useEffect(() => {
+        if (!theme) return;
+        document.documentElement.style.setProperty("--pg-stories-theme", theme);
+        return () => {
+            document.documentElement.style.removeProperty("--pg-stories-theme");
+        };
+    }, [theme]);
+    return null;
+}
+
 const SUGGESTED = [
     ["avatar-kerem.jpg", "kerem", "Followed by ada"],
     ["avatar-field.jpg", "atlas.studio", "Suggested for you"],
@@ -673,6 +685,7 @@ export default function Example() {
             <Stories />
             <CardParts />
             <Layout layout={query.get("l")} />
+            <Theme theme={query.get("t")} />
 
             <header className="topbar">
                 <span className="wordmark">stories</span>
@@ -779,6 +792,15 @@ export default function Example() {
                                 </Switch>
                                 <Switch query={query} q="l" v="cube">
                                     cube
+                                </Switch>
+                            </div>
+                            <div>
+                                <span>Behind a story</span>
+                                <Switch query={query} q="t" v="">
+                                    dark
+                                </Switch>
+                                <Switch query={query} q="t" v="light-blur">
+                                    light-blur
                                 </Switch>
                             </div>
                             <div>

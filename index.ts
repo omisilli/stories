@@ -524,6 +524,10 @@ function openViewer(
     const css = (name: string) => getComputedStyle(root).getPropertyValue(name).trim();
     const layoutOf = (): Layout => (css("--pg-stories-layout") === "cube" ? "cube" : "carousel");
     let mode: Layout = layoutOf();
+    // What is behind the card, index.css's to draw: dark, or light-blur.
+    const theme = (): void =>
+        root.setAttribute("data-pg-stories-theme", css("--pg-stories-theme") === "light-blur" ? "light-blur" : "dark");
+    theme();
 
     let u = start; // user
     let s = Math.max(0, Math.min(startStory, (users[start]?.items.length || 1) - 1)); // story
@@ -1154,6 +1158,7 @@ function openViewer(
     // ---- Resizing, closing ----
     const onResize = (): void => {
         root.style.setProperty("--pg-stories-half", `${stage.clientWidth / 2}px`);
+        theme();
         // A media query switched the layout: built again, where it was.
         if (layoutOf() !== mode && !turning) {
             layout();

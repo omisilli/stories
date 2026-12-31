@@ -888,6 +888,18 @@ function Layout({ layout }: { layout: string | null }) {
     return null;
 }
 
+/* Behind a story: a stylesheet's say too — dark, unless light-blur is asked for. */
+function Theme({ theme }: { theme: string | null }) {
+    useEffect(() => {
+        if (!theme) return;
+        document.documentElement.style.setProperty("--pg-stories-theme", theme);
+        return () => {
+            document.documentElement.style.removeProperty("--pg-stories-theme");
+        };
+    }, [theme]);
+    return null;
+}
+
 const SUGGESTED = [
     ["avatar-kerem", "kerem", "Followed by ada"],
     ["avatar-field", "atlas.studio", "Suggested for you"],
@@ -916,6 +928,7 @@ export default function InPractice() {
             <Stories ready={ready} />
             <CardParts />
             <Layout layout={query.get("l")} />
+            <Theme theme={query.get("t")} />
 
             <nav className="rail" aria-label="Menu">
                 <span className="logo wide">
@@ -1072,6 +1085,15 @@ export default function InPractice() {
                                         </Switch>
                                         <Switch query={query} q="l" v="cube">
                                             cube
+                                        </Switch>
+                                    </div>
+                                    <div>
+                                        <span>Behind a story</span>
+                                        <Switch query={query} q="t" v="">
+                                            dark
+                                        </Switch>
+                                        <Switch query={query} q="t" v="light-blur">
+                                            light-blur
                                         </Switch>
                                     </div>
                                     <div>
