@@ -440,9 +440,10 @@ function buildFace(
 
 /*
  * Where the viewer moves the focus itself — its × when it opens, the button
- * that opened it when it closes, a button after the share sheet — it draws
- * no focus ring, by mouse, finger or key alike. Tab still shows the ring
- * on whatever it reaches: that is the browser's, not the viewer's.
+ * that opened it when it closes, a button after the share sheet, a button
+ * pressed — it draws no focus ring, by mouse, finger or key alike. Tab still
+ * shows the ring on whatever it reaches: that is the browser's, not the
+ * viewer's.
  */
 function focusing(): FocusOptions {
     return { preventScroll: true, focusVisible: false } as FocusOptions;
@@ -1263,8 +1264,14 @@ function openViewer(
     });
     root.addEventListener("input", (e) => react(e.target));
     // A press on the reactions keeps the box's focus till the click lands.
+    // A button pressed has the focus without the ring: left to the browser, the
+    // next arrow key would draw it.
     root.addEventListener("mousedown", (e) => {
-        if ((e.target as Element).closest("[data-pg-stories-quick]")) e.preventDefault();
+        const on = e.target as Element;
+        const button = on.closest<HTMLElement>("button");
+        const quick = on.closest("[data-pg-stories-quick]");
+        if (quick || button) e.preventDefault();
+        if (button && !quick) button.focus(focusing());
     });
     root.setAttribute("data-pg-stories-paused", "false");
     layout();
